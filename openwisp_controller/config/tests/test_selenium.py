@@ -506,6 +506,24 @@ class TestDeviceAdmin(
             "the template name was rendered as HTML",
         )
 
+    def test_advanced_mode(self):
+        device = self._create_config(device=self._create_device(name="Test")).device
+        self.login()
+        self.open(
+            reverse(f"admin:{self.config_app_label}_device_change", args=[device.id])
+            + "#config-group"
+        )
+        self.hide_loading_overlay()
+        button = "#id_config-0-config_jsoneditor .advanced-mode"
+        self.find_element(By.CSS_SELECTOR, button).click()
+        self.wait_for_visibility(
+            By.CSS_SELECTOR, ".advanced_editor.full-screen .ace_editor"
+        )
+        self.find_element(
+            By.CSS_SELECTOR, ".advanced_editor.full-screen .jsoneditor-exit"
+        ).click()
+        self.wait_for_visibility(By.CSS_SELECTOR, button)
+
 
 @tag("selenium_tests")
 class TestDeviceGroupAdmin(
